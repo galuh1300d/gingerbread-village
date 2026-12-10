@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gingerbread Village · Guildmas Stop O</title>
+<style>
+  :root{
+    --ginger:#8a5a2b; --ginger-dark:#6d4420; --icing:#fff6ea; --candy:#e63950;
+    --mint:#2ec4b6; --gold:#ffc94d; --sky1:#0b1026; --sky2:#1c2a52; --sky3:#31477e;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--sky1);font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;color:#fff;overflow-x:hidden}
+  header{position:relative;z-index:5;text-align:center;padding:26px 16px 4px}
+  header .kicker{letter-spacing:.35em;font-size:11px;text-transform:uppercase;color:var(--gold);font-weight:700}
+  header h1{margin:8px 0 6px;font-size:clamp(30px,5vw,52px);font-weight:800;
+    background:linear-gradient(180deg,#ffe9c4,#f7b267 55%,#c97b3d);-webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 2px 0 rgba(0,0,0,.15)}
+  header p{margin:0 auto;max-width:640px;color:#cdd8f5;font-size:15px;line-height:1.55}
+  .hud{position:relative;z-index:5;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 16px;font-size:13px;font-weight:600;backdrop-filter:blur(4px)}
+  .pill b{color:var(--gold)}
+  .scene-wrap{position:relative;width:min(1180px,96vw);margin:10px auto 0}
+  svg.scene{display:block;width:100%;height:auto}
+  #snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+  .house{cursor:pointer}
+  .house:hover .house-body{filter:brightness(1.12)}
+  .house:focus{outline:none}
+  .house:focus .focus-ring{stroke:var(--gold);stroke-width:3;stroke-dasharray:8 6}
+  .focus-ring{fill:none;stroke:transparent}
+  .twinkle{animation:tw 1.6s ease-in-out infinite}
+  @keyframes tw{0%,100%{opacity:1}50%{opacity:.25}}
+  .cane{cursor:pointer}
+  .cane:hover{filter:drop-shadow(0 0 6px #fff)}
+  .cane.collected{opacity:.15;pointer-events:none}
+  #sleigh{animation:fly 26s linear infinite}
+  @keyframes fly{0%{transform:translate(-180px,0)}18%{transform:translate(120px,-16px)}45%{transform:translate(520px,6px)}70%{transform:translate(900px,-22px)}100%{transform:translate(1320px,-6px)}}
+  #train{animation:train 30s linear infinite}
+  @keyframes train{0%{transform:translateX(-240px)}100%{transform:translateX(1420px)}}
+  .smoke{animation:puff 2.4s ease-out infinite}
+  @keyframes puff{0%{opacity:.75;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-26px) scale(1.5)}}
+  #card{position:relative;z-index:6;width:min(680px,92vw);margin:18px auto 8px;background:linear-gradient(180deg,#fff8ec,#ffe9cd);color:#5b3a17;
+    border-radius:18px;padding:18px 22px;box-shadow:0 18px 40px rgba(0,0,0,.45);border:3px dashed #c97b3d;min-height:92px}
+  #card h2{margin:0 0 6px;font-size:19px;color:#8a4a12}
+  #card p{margin:0;font-size:15px;line-height:1.55}
+  footer{position:relative;z-index:5;text-align:center;color:#93a5cf;font-size:12.5px;padding:10px 16px 30px;line-height:1.7}
+  footer code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px;color:#dbe4ff}
+  @media (prefers-reduced-motion: reduce){#sleigh,#train,.smoke,.twinkle{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Factory Guildmas · Stop O — Gingerbread Village</div>
+  <h1>🍪 The Gingerbread Village</h1>
+  <p>Seven houses built by parallel agents, iced, candied and snowed in. Click a house to knock on its door — and hunt down all <b>12 candy canes</b> hiding in the village.</p>
+  <div class="hud">
+    <span class="pill">🍬 Candy canes collected: <b id="caneCount">0 / 12</b></span>
+    <span class="pill">🏠 Doors knocked: <b id="doorCount">0</b></span>
+    <span class="pill">🚂 Next train: <b>any second now</b></span>
+  </div>
+</header>
+
+<div class="scene-wrap">
+<svg class="scene" viewBox="0 0 1200 560" role="img" aria-label="A gingerbread village at night with houses, candy lamps, a train and falling snow">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1026"/><stop offset=".55" stop-color="#1c2a52"/><stop offset="1" stop-color="#31477e"/>
+    </linearGradient>
+    <linearGradient id="snowGround" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f8ff"/><stop offset="1" stop-color="#c9d8f2"/>
+    </linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a06a33"/><stop offset="1" stop-color="#7c4f22"/>
+    </linearGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5d3a78"/><stop offset="1" stop-color="#41275c"/>
+    </linearGradient>
+    <radialGradient id="moonGlow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fffbe8"/><stop offset=".55" stop-color="#f5eecb"/><stop offset="1" stop-color="#f5eecb" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lampGlow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="caneStripes" width="14" height="14" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+      <rect width="7" height="14" fill="#fff"/><rect x="7" width="7" height="14" fill="#e63950"/>
+    </pattern>
+    <g id="houseA">
+      <rect class="focus-ring" x="-12" y="-14" width="164" height="168" rx="14"/>
+      <rect class="house-body" x="0" y="46" width="140" height="96" rx="8" fill="url(#wall)" stroke="#5d3a14" stroke-width="3"/>
+      <polygon points="-14,52 70,-18 154,52" fill="url(#roof)" stroke="#2c1a44" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="-14,52 70,-18 154,52" fill="none" stroke="#fff6ea" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 13"/>
+      <rect x="12" y="92" width="26" height="26" rx="4" fill="#ffd97a" stroke="#8a5a2b" stroke-width="3"/>
+      <rect x="102" y="92" width="26" height="26" rx="4" fill="#ffd97a" stroke="#8a5a2b" stroke-width="3"/>
+      <rect x="58" y="94" width="26" height="48" rx="12" fill="#7a3b1e" stroke="#4a2410" stroke-width="3"/>
+      <circle cx="78" cy="120" r="3.5" fill="#ffc94d"/>
+      <circle class="twinkle" cx="20" cy="60" r="5" fill="#ff5d73"/>
+      <circle class="twinkle" style="animation-delay:.5s" cx="70" cy="40" r="5" fill="#2ec4b6"/>
+      <circle class="twinkle" style="animation-delay:1s" cx="120" cy="60" r="5" fill="#ffc94d"/>
+    </g>
+    <g id="caneDef">
+      <path d="M0 34 V14 a9 9 0 0 1 18 0 v7" fill="none" stroke="url(#caneStripes)" stroke-width="7" stroke-linecap="round"/>
+      <path d="M0 34 V14 a9 9 0 0 1 18 0 v7" fill="none" stroke="#8f1d2f" stroke-width="7" stroke-linecap="round" opacity=".25"/>
+    </g>
+    <g id="gumTree">
+      <rect x="-4" y="26" width="8" height="22" fill="#6d4420"/>
+      <circle cx="0" cy="14" r="17" fill="#2e9e62"/>
+      <circle cx="-10" cy="8" r="5" fill="#e63950"/><circle cx="9" cy="10" r="5" fill="#ffc94d"/>
+      <circle cx="1" cy="18" r="5" fill="#ff8fab"/><circle cx="-4" cy="20" r="4.5" fill="#7bdff2"/>
+      <path d="M-14 2 a17 17 0 0 1 28 0 l-4 6 h-20 z" fill="#ffffff" opacity=".85"/>
+    </g>
+    <g id="lampDef">
+      <circle cx="0" cy="0" r="34" fill="url(#lampGlow)"/>
+      <rect x="-3" y="6" width="6" height="44" fill="#7a3b1e"/>
+      <path d="M0 6 V-14 a10 10 0 0 1 20 0 V6" fill="none" stroke="url(#caneStripes)" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="10" cy="-12" r="6" fill="#ffe9a8" stroke="#c97b3d" stroke-width="2"/>
+    </g>
+  </defs>
+
+  <rect width="1200" height="560" fill="url(#sky)"/>
+  <g fill="#ffffff">
+    <circle cx="80" cy="60" r="2"/><circle cx="210" cy="34" r="1.6"/><circle cx="360" cy="78" r="2.2"/>
+    <circle cx="520" cy="40" r="1.5"/><circle cx="680" cy="66" r="2"/><circle cx="810" cy="30" r="1.7"/>
+    <circle cx="940" cy="84" r="2.1"/><circle cx="1080" cy="48" r="1.6"/><circle cx="1150" cy="110" r="2"/>
+    <circle cx="150" cy="130" r="1.4"/><circle cx="610" cy="120" r="1.4"/><circle cx="1010" cy="150" r="1.5"/>
+  </g>
+  <circle cx="1058" cy="92" r="62" fill="url(#moonGlow)"/>
+  <circle cx="1058" cy="92" r="30" fill="#f8f1d4"/>
+  <circle cx="1048" cy="84" r="6" fill="#e7dcbd"/><circle cx="1068" cy="100" r="4.5" fill="#e7dcbd"/>
+
+  <g id="sleigh">
+    <g transform="translate(0,86)">
+      <path d="M0 10 q26 -14 52 0 l6 10 h-64 z" fill="#b33939"/>
+      <rect x="6" y="2" width="40" height="10" rx="4" fill="#8a5a2b"/>
+      <circle cx="16" cy="-2" r="7" fill="#c0392b"/><circle cx="30" cy="-4" r="7" fill="#2e9e62"/><circle cx="44" cy="-2" r="7" fill="#ffc94d"/>
+      <path d="M-6 12 q-18 2 -26 -6 M-4 18 q-16 6 -28 2" stroke="#6d4420" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="52" cy="12" r="6" fill="#8a3b12"/><rect x="56" y="4" width="12" height="7" rx="3" fill="#555"/>
+      <text x="10" y="30" font-size="15">🎅</text>
+    </g>
+  </g>
+
+  <path d="M0 408 Q 240 372 520 402 T 1200 398 V560 H0 Z" fill="url(#snowGround)"/>
+  <path d="M0 452 Q 360 424 720 448 T 1200 446 V560 H0 Z" fill="#e8f0fd"/>
+  <ellipse cx="980" cy="492" rx="150" ry="26" fill="#bfe0f2" stroke="#eaf6ff" stroke-width="4"/>
+  <text x="930" y="496" font-size="13" fill="#5b7a9e" font-style="italic">🐧 skating pond</text>
+
+  <!-- back row houses -->
+  <g class="house" data-house="0" tabindex="0" role="button" aria-label="Maya's Bakery"><g transform="translate(66,300) scale(.82)"><use href="#houseA"/></g></g>
+  <g class="house" data-house="1" tabindex="0" role="button" aria-label="The Dulce twins' cottage"><g transform="translate(560,290) scale(.86)"><use href="#houseA"/></g></g>
+  <g class="house" data-house="2" tabindex="0" role="button" aria-label="Old Man Cinnamon's place"><g transform="translate(980,296) scale(.8)"><use href="#houseA"/></g></g>
+
+  <!-- gumdrop trees + lamps -->
+  <use href="#gumTree" transform="translate(300,378)"/>
+  <use href="#gumTree" transform="translate(470,392) scale(1.25)"/>
+  <use href="#gumTree" transform="translate(760,384)"/>
+  <use href="#gumTree" transform="translate(905,398) scale(1.15)"/>
+  <use href="#gumTree" transform="translate(60,404) scale(1.2)"/>
+  <use href="#lampDef" transform="translate(210,430)"/>
+  <use href="#lampDef" transform="translate(640,438)"/>
+  <use href="#lampDef" transform="translate(1090,428)"/>
+
+  <!-- front row houses -->
+  <g class="house" data-house="3" tabindex="0" role="button" aria-label="The Peppermint Post Office"><g transform="translate(150,378) scale(1.08)"><use href="#houseA"/></g></g>
+  <g class="house" data-house="4" tabindex="0" role="button" aria-label="Grandma Molasses' kitchen"><g transform="translate(430,386) scale(1.12)"><use href="#houseA"/></g></g>
+  <g class="house" data-house="5" tabindex="0" role="button" aria-label="The Gumdrop Observatory"><g transform="translate(720,380) scale(1.05)"><use href="#houseA"/></g></g>
+  <g class="house" data-house="6" tabindex="0" role="button" aria-label="Santa's spare bedroom"><g transform="translate(1000,384) scale(1.02)"><use href="#houseA"/></g></g>
+
+  <!-- chimney smoke -->
+  <g fill="#e8ecf7">
+    <circle class="smoke" cx="238" cy="398" r="8"/>
+    <circle class="smoke" style="animation-delay:.8s" cx="242" cy="394" r="10"/>
+    <circle class="smoke" style="animation-delay:1.6s" cx="236" cy="392" r="7"/>
+    <circle class="smoke" style="animation-delay:.4s" cx="512" cy="404" r="8"/>
+    <circle class="smoke" style="animation-delay:1.2s" cx="516" cy="400" r="10"/>
+  </g>
+
+  <!-- candy canes to collect -->
+  <g class="cane" data-cane="0" transform="translate(46,470)"><use href="#caneDef"/></g>
+  <g class="cane" data-cane="1" transform="translate(330,492)"><use href="#caneDef"/></g>
+  <g class="cane" data-cane="2" transform="translate(392,458)"><use href="#caneDef"/></g>
+  <g class="cane" data-cane="3" transform="translate(540,500)"><use href="#caneDef"/></g>
+  <g class="cane" data-cane="4" transform="translate(668,466)"><use href="#caneDef"/></g>
+  <g class="cane" data-cane="5" transform="translate(700,508)"><use href="#caneDef"/></g>
+  <g class="cane" data-cane="6" transform="translate(850,470)"><use href="#caneDef"/></g>
+  <g class="cane" data-cane="7" transform="translate(930,452)"><use href="#caneDef"/></g>
+  <g class="cane" data-cane="8" transform="translate(1108,494)"><use href="#caneDef"/></g>
+  <g class="cane" data-cane="9" transform="translate(1148,462)"><use href="#caneDef"/></g>
+  <g class="cane" data-cane="10" transform="translate(262,496)"><use href="#caneDef"/></g>
+  <g class="cane" data-cane="11" transform="translate(780,500)"><use href="#caneDef"/></g>
+
+  <!-- train track + train -->
+  <rect x="0" y="540" width="1200" height="6" fill="#8fa3c8"/>
+  <g stroke="#6d4a26" stroke-width="5">
+    <line x1="0" y1="546" x2="60" y2="546"/><line x1="110" y1="546" x2="170" y2="546"/><line x1="220" y1="546" x2="280" y2="546"/>
+    <line x1="330" y1="546" x2="390" y2="546"/><line x1="440" y1="546" x2="500" y2="546"/><line x1="550" y1="546" x2="610" y2="546"/>
+    <line x1="660" y1="546" x2="720" y2="546"/><line x1="770" y1="546" x2="830" y2="546"/><line x1="880" y1="546" x2="940" y2="546"/>
+    <line x1="990" y1="546" x2="1050" y2="546"/><line x1="1100" y1="546" x2="1160" y2="546"/>
+  </g>
+  <g id="train">
+    <g transform="translate(0,492)">
+      <rect x="0" y="18" width="86" height="26" rx="6" fill="#c0392b" stroke="#7d241a" stroke-width="3"/>
+      <rect x="8" y="0" width="22" height="22" rx="4" fill="#7d241a"/>
+      <rect x="42" y="6" width="34" height="18" rx="4" fill="#2e9e62" stroke="#1d6b41" stroke-width="2"/>
+      <circle cx="18" cy="48" r="9" fill="#333"/><circle cx="68" cy="48" r="9" fill="#333"/>
+      <rect x="76" y="26" width="10" height="16" fill="#333"/>
+      <circle cx="86" cy="18" r="2.5" fill="#ffe9a8"/>
+      <g fill="#dfe6f5"><circle class="smoke" cx="19" cy="-4" r="6"/><circle class="smoke" style="animation-delay:1s" cx="23" cy="-8" r="8"/></g>
+      <rect x="-58" y="20" width="52" height="24" rx="6" fill="#e67e22" stroke="#a85a10" stroke-width="3"/>
+      <rect x="-108" y="20" width="44" height="24" rx="6" fill="#7d5ba6" stroke="#4e3568" stroke-width="3"/>
+      <circle cx="-40" cy="48" r="8" fill="#333"/><circle cx="-95" cy="48" r="8" fill="#333"/>
+    </g>
+  </g>
+</svg>
+<canvas id="snow" aria-hidden="true"></canvas>
+</div>
+
+<section id="card" aria-live="polite">
+  <h2 id="cardTitle">Welcome to the village square 🎄</h2>
+  <p id="cardText">The kettle is on and the icing is still wet. Knock on a door, or find the 12 candy canes scattered in the snow — collect them all for a surprise.</p>
+</section>
+
+<footer>
+  Built for Factory's <b>12 Days of Guildmas · Stop O (Gingerbread Village)</b> — one <code>index.html</code>, hand-drawn SVG houses, canvas snow.<br>
+  Houses: Maya's Bakery · Dulce Twins' Cottage · Old Man Cinnamon's · Peppermint Post Office · Grandma Molasses' Kitchen · Gumdrop Observatory · Santa's Spare Bedroom
+</footer>
+
+<script>
+  var HOUSES = [
+    {name:"Maya's Bakery", msg:"\"Come back at dawn — the gingerbread men are still cooling on the rack. Take a cinnamon roll for the road.\" — Maya, who has iced the same roofline 4,000 times and still squiggles the edges by hand."},
+    {name:"The Dulce Twins' Cottage", msg:"Two doors, one argument: caramel shingles or chocolate? The twins settled it by building halfway each. Knock twice — they answer in rhyme."},
+    {name:"Old Man Cinnamon's Place", msg:"\"Mind the gumdrop step, it's loose.\" He claims he invented the candy-cane lamp post. The village plaque says otherwise, but nobody argues with a man holding a ladle."},
+    {name:"The Peppermint Post Office", msg:"\"Letters to Santa? Straight into the red sack by the door.\" Every envelope in the village smells faintly of mint. Even the bills."},
+    {name:"Grandma Molasses' Kitchen", msg:"The warmest window in the village. \"Sit, sit — you're frozen through.\" She has been 'just about to retire' since 1987. The recipe book is older than the village."},
+    {name:"The Gumdrop Observatory", msg:"For tracking Santa's sleigh on radar-capable candy equipment. Tonight's forecast: clear skies, excellent sleigh visibility, 100% chance of snow obliterating the lens."},
+    {name:"Santa's Spare Bedroom", msg:"Kept ready every December, used exactly once a year for a twenty-minute nap and a plate of cookies. The chimney smoke you can see is purely decorative morale."}
+  ];
+  var canesTotal = 12, canesFound = 0, doorsKnocked = 0;
+  var caneCountEl = document.getElementById('caneCount');
+  var doorCountEl = document.getElementById('doorCount');
+  var cardTitle = document.getElementById('cardTitle');
+  var cardText = document.getElementById('cardText');
+
+  function knock(i){
+    doorsKnocked++;
+    doorCountEl.textContent = doorsKnocked;
+    cardTitle.textContent = '🚪 ' + HOUSES[i].name;
+    cardText.textContent = HOUSES[i].msg;
+  }
+  document.querySelectorAll('.house').forEach(function(el){
+    var i = parseInt(el.getAttribute('data-house'), 10);
+    el.addEventListener('click', function(){ knock(i); });
+    el.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); knock(i); } });
+  });
+  document.querySelectorAll('.cane').forEach(function(el){
+    el.addEventListener('click', function(){
+      if (el.classList.contains('collected')) return;
+      el.classList.add('collected');
+      canesFound++;
+      caneCountEl.textContent = canesFound + ' / ' + canesTotal;
+      if (canesFound === canesTotal){
+        cardTitle.textContent = '🎉 You found every candy cane!';
+        cardText.textContent = 'Twelve canes, zero cavities (probably). The village declares you an honorary resident — Grandma Molasses is already setting a place at the table. Merry Guildmas!';
+      } else {
+        cardTitle.textContent = '🍬 Candy cane collected! (' + canesFound + '/' + canesTotal + ')';
+        cardText.textContent = canesTotal - canesFound + ' still hiding in the snow. Check by the lamps, the pond and the train track…';
+      }
+    });
+  });
+
+  // Snowfall
+  (function(){
+    var cv = document.getElementById('snow'), ctx = cv.getContext('2d'), W, H, flakes = [];
+    function resize(){
+      var r = cv.parentElement.getBoundingClientRect();
+      W = cv.width = r.width; H = cv.height = r.height;
+      flakes = [];
+      for (var i = 0; i < 160; i++) flakes.push({x: Math.random()*W, y: Math.random()*H, r: Math.random()*2.2+.6, s: Math.random()*.9+.35, drift: Math.random()*1.2-.6, phase: Math.random()*6.28});
+    }
+    resize(); window.addEventListener('resize', resize);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    (function tick(t){
+      ctx.clearRect(0,0,W,H);
+      ctx.fillStyle = 'rgba(255,255,255,.92)';
+      for (var i = 0; i < flakes.length; i++){
+        var f = flakes[i];
+        f.y += f.s; f.x += f.drift + Math.sin(t/700 + f.phase)*.25;
+        if (f.y > H+4){ f.y = -4; f.x = Math.random()*W; }
+        if (f.x > W+4) f.x = -4; if (f.x < -4) f.x = W+4;
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.29); ctx.fill();
+      }
+      requestAnimationFrame(tick);
+    })(0);
+  })();
+</script>
+</body>
+</html>
